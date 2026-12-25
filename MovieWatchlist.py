@@ -1,127 +1,160 @@
 import json
+import os
+class Movie:
+    def __init__(self, title):
+        self.title = title
+        self.watched = False
+        self.rating = None
+        self.recommend = None
 
-try:
-    with open('watchlist.json', 'r') as file:
-        movie_info = json.load(file)
-except FileNotFoundError:
-    movie_info = []
+    def display(self):
+        print(f"Title: {self.title}")
+        print(f"Watched: {self.watched}")
+        print(f"Rating: {self.rating}")
 
-def add_movie():
-    movie = input("What movie are you adding? ").title()
-    if not movie or len(movie) < 2:
-        print("Please type in a valid movie")
-        print()
-        return
-    else:
-        for m in movie_info:
-            if m["Title"] == movie:
-                print("This movie is already in the watchlist.")
-                return
-        else:
-            movie_info.append({
-                "Title": movie,
-                "Watched": False,
-                "Rating": None,
-                "Recommend": None
-            })
-            print(f"{movie} has been added to the watchlist")
-            with open('watchlist.json', 'w') as file:
-                json.dump(movie_info, file)
+class Watchlist:
+    def __init__(self):
+        self.movies = []
+    
+    def save_to_file(self, filename):
+        data = []
+        for movie in self.movies:
+            data.append(movie.__dict__)
+        with open(filename, 'w') as f:
+            json.dump(data, f)
 
-def remove_movie():
-    removal = input("What movie do you want to take out? ").title()
-    for m in movie_info:
-        if m["Title"] == removal:
-            movie_info.remove(m)
-            print(f"{removal} has been removed.")
-            with open('watchlist.json', 'w') as file:
-                json.dump(movie_info, file)
+    def add_movie(self, title):
+        if self.find(title) is not None:
+            print("This movie is already in the watchlist")
             return
-    print("Movie not found in watchlist.")
-
-def mark_as_watched():
-    marked = input("What movie did you watch? ").title()
-    for m in movie_info:
-        if m["Title"] == marked:
-            if m["Watched"] == False:
-                m["Watched"] = True
-                print("Movie marked as watched.")
-                with open('watchlist.json', 'w') as file:
-                    json.dump(movie_info, file)
-                return
-            else:
-                print("Movie already marked as 'watched'")
-                return
-    print("Movie not found.")
-
-def view_watchlist():
-    if not movie_info:
-        print("You have an empty watchlist.")
-        return
-    for m in movie_info:
-        if m["Rating"] == None:
-            rating_status = "Not rated yet"
-        else:
-            rating_status = m["Rating"]
-        watched_status = 'Yes' if m["Watched"] else "No"
-        recommend_status = 'Yes' if m["Recommend"] else "No"
-        print()
-        print(f"Title: {m['Title']}")
-        print()
-        print(f"Watched: {watched_status}")
-        print()
-        print(f"Rating: {rating_status}")
-        print()
-        print(f"Would you watch again? {recommend_status}")
-        print()
-
-def add_rating():
-    movie = input("What movie do you want to rate? ").title()
-    for m in movie_info:
-        if m["Title"] == movie:
-            if m["Rating"] is not None:
-                print(f"This movie was already rated at {m['Rating']}.")
-                updt = input("Do you want to update the rating? (yes/no) ").lower()
-                if updt == 'no':
-                    return
-            rates = input("What do you rate it? ")
-            if rates.isalpha():
-                print("Give a number rating please.")
-                return
-            m["Rating"] = rates
-            again = input("Would you watch this again? (yes/no) ").lower()
-            if again == 'yes':
-                m["Recommend"] = True
-            else:
-                m["Recommend"] = False
-            print("Rating saved!")
-            with open('watchlist.json', 'w') as file:
-                json.dump(movie_info, file)
+        movie = Movie(title)
+        self.movies.append(movie)
+    
+    def view(self):
+        if not self.movies:
+            print("You have an empty watchlist")
             return
-    print("Movie not found.")
+        for movie in self.movies:
+            movie.display()
+    
+    def find (self, title):
+        for movie in self.movies:
+            if movie.title.lower() == title.lower():
+                return movie
+        return None
+    
+    def mark_watched(self, title):
+        movie = self.find(title)
+        if movie is None:
+            print("Movie not in watchlist.")
+        else:
+            movie.watched = True
+            print (f"{title} marked as watched.")
+    
+    def remove_movie(self, title):
+        movie = self.find(title)
+        if movie is None:
+            print("Movie not found")
+        else:
+            self.movies.remove(movie)
+            print(f"{title} has been removed.")
+    
+    def rate_movie(self, title, rating):
+        movie = self.find(title)
+        if movie is None:
+            print("Movie not found")
+            return
+        try:
+            movie.rating = float(rating)
+        except ValueError:
+            print("Invalid rating. Please enter a number.")
+            return
+        print(f"{title} has been rated {movie.rating}.")
+    
+    def view_watched(self):
+        for movie in self.movies:
+            if movie.watched:
+                movie.display()
+
+    def average_rating(self):
+        all_ratings = []
+        for m in self.movies:
+            if m.rating is  None:
+                continue
+                
+            all_ratings.append(m.rating)
+            
+        if not all_ratings:
+            print("No ratings available.")
+            return
+        average = sum(all_ratings) / len(all_ratings)
+        print(f"Average rating: {average}")
+    
+    def load_from_file(self, filename):
+        try:
+            with open(filename, 'r') as f:
+                data = json.load(f)
+        except FileNotFoundError:
+            print("No saved watchlist found.")
+            return
+            
+        for d in data:
+            movie = Movie(d['title'])
+            movie.watched = d['watched']
+            movie.rating = d['rating']
+            movie.recommend = d['recommend']
+            self.movies.append(movie)
+            
+        
+    
+
+
+my_list = Watchlist()
+my_list.add_movie("Spiderman")
+my_list.add_movie("The Batman")
+my_list.add_movie("Training Day")
+my_list.add_movie("They Cloned Tyrone")
+my_list.add_movie("Elf")
+my_list.save_to_file("/Users/kyrob/test.json")
+my_list.load_from_file("/Users/kyrob/test.json")
+
+FILENAME = os.path.join(os.path.dirname(os.path.abspath(__file__)), "watchlist.json")
+
+my_list = Watchlist()
+my_list.load_from_file(FILENAME)
 
 while True:
-    print("Welcome to your movie watchlist!")
-    print("Here are your choices for your watchlist:")
     print()
-    print('1) Add a movie')
-    print('2) Remove a movie')
-    print('3) View your watchlist')
-    print('4) Add/Update a rating')
-    print('5) Mark a movie as watched')
-    print('6) Exit')
-    print()
-    choice = input("What do you want to do? ")
+    print("1) View watchlist")
+    print("2) Add a movie")
+    print("3) Mark a movie as watched")
+    print("4) Rate a movie")
+    print("5) Remove a movie")
+    print("6) Exit")
+    choice = input("What would you like to do? ")
+
     if choice == '1':
-        add_movie()
+        my_list.view()
     elif choice == '2':
-        remove_movie()
+        title = input("What movie do you want to add? ")
+        my_list.add_movie(title)
+        my_list.save_to_file(FILENAME)
     elif choice == '3':
-        view_watchlist()
+        title = input("What movie have you watched? ")
+        my_list.mark_watched(title)
+        my_list.save_to_file(FILENAME)
     elif choice == '4':
-        add_rating()
+        title = input("What movie do you want to rate? ")
+        rating = input(f"What do you rate {title}? ")
+        my_list.rate_movie(title, rating)
+        my_list.save_to_file(FILENAME)
     elif choice == '5':
-        mark_as_watched()
+        title = input("What movie do you want to remove? ")
+        my_list.remove_movie(title)
+        my_list.save_to_file(FILENAME)
     elif choice == '6':
-        print("See you later!")
+        my_list.save_to_file(FILENAME)
+        print("See you soon!")
         break
+    else:
+        print("Please choose a number from 1 to 6.")
