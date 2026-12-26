@@ -105,56 +105,45 @@ class Watchlist:
             movie.recommend = d['recommend']
             self.movies.append(movie)
             
-        
-    
-
-
-my_list = Watchlist()
-my_list.add_movie("Spiderman")
-my_list.add_movie("The Batman")
-my_list.add_movie("Training Day")
-my_list.add_movie("They Cloned Tyrone")
-my_list.add_movie("Elf")
-my_list.save_to_file("/Users/kyrob/test.json")
-my_list.load_from_file("/Users/kyrob/test.json")
 
 FILENAME = os.path.join(os.path.dirname(os.path.abspath(__file__)), "watchlist.json")
 
-my_list = Watchlist()
-my_list.load_from_file(FILENAME)
+if __name__ == "__main__":
+    my_list = Watchlist()
+    my_list.load_from_file(FILENAME)
 
-while True:
-    print()
-    print("1) View watchlist")
-    print("2) Add a movie")
-    print("3) Mark a movie as watched")
-    print("4) Rate a movie")
-    print("5) Remove a movie")
-    print("6) Exit")
-    choice = input("What would you like to do? ")
+    while True:
+        print()
+        print("1) View watchlist")
+        print("2) Add a movie")
+        print("3) Mark a movie as watched")
+        print("4) Rate a movie")
+        print("5) Remove a movie")
+        print("6) Exit")
+        choice = input("What would you like to do? ")
 
-    if choice == '1':
-        my_list.view()
-    elif choice == '2':
-        title = input("What movie do you want to add? ")
-        my_list.add_movie(title)
-        my_list.save_to_file(FILENAME)
-    elif choice == '3':
-        title = input("What movie have you watched? ")
-        my_list.mark_watched(title)
-        my_list.save_to_file(FILENAME)
-    elif choice == '4':
-        title = input("What movie do you want to rate? ")
-        rating = input(f"What do you rate {title}? ")
-        my_list.rate_movie(title, rating)
-        my_list.save_to_file(FILENAME)
-    elif choice == '5':
-        title = input("What movie do you want to remove? ")
-        my_list.remove_movie(title)
-        my_list.save_to_file(FILENAME)
-    elif choice == '6':
-        my_list.save_to_file(FILENAME)
-        print("See you soon!")
-        break
-    else:
-        print("Please choose a number from 1 to 6.")
+        if choice == '1':
+            my_list.view()
+        elif choice == '2':
+            title = input("What movie do you want to add? ")
+            my_list.add_movie(title)
+            my_list.save_to_file(FILENAME)
+        elif choice == '3':
+            title = input("What movie have you watched? ")
+            my_list.mark_watched(title)
+            my_list.save_to_file(FILENAME)
+        elif choice == '4':
+            title = input("What movie do you want to rate? ")
+            rating = input(f"What do you rate {title}? ")
+            my_list.rate_movie(title, rating)
+            my_list.save_to_file(FILENAME)
+        elif choice == '5':
+            title = input("What movie do you want to remove? ")
+            my_list.remove_movie(title)
+            my_list.save_to_file(FILENAME)
+        elif choice == '6':
+            my_list.save_to_file(FILENAME)
+            print("See you soon!")
+            break
+        else:
+            print("Please choose a number from 1 to 6.")
